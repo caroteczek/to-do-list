@@ -93,7 +93,7 @@ namespace ToDoList.Infrastructure.Repository
                 bool isCompleted = !reader.IsDBNull(isCompletedOrdinal) && reader.GetBoolean(isCompletedOrdinal);
 
                 string? priorityRaw = reader.IsDBNull(priorityOrdinal) ? null : reader.GetString(priorityOrdinal);
-                Priority priority = default; 
+                Priority? priority = null; 
 
                 if (!string.IsNullOrWhiteSpace(priorityRaw) &&
                     Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
@@ -139,7 +139,7 @@ namespace ToDoList.Infrastructure.Repository
                 bool isCompleted = !reader.IsDBNull(isCompletedOrdinal) && reader.GetBoolean(isCompletedOrdinal);
 
                 string? priorityRaw = reader.IsDBNull(3) ? null : reader.GetString(3);
-                Priority priority = default;
+                Priority? priority = null;
 
                 if (!string.IsNullOrWhiteSpace(priorityRaw) &&
                     Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
@@ -201,7 +201,7 @@ namespace ToDoList.Infrastructure.Repository
                 string nazwa = reader.GetString(1);
                 bool isCompleted = reader.GetBoolean(2);
                 string? priorityRaw = reader.IsDBNull(3) ? null : reader.GetString(3);
-                Priority priority = default; 
+                Priority? priority = null; 
 
                 if (!string.IsNullOrWhiteSpace(priorityRaw) &&
                     Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
