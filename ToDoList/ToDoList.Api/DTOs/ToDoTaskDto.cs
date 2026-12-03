@@ -14,11 +14,10 @@ namespace ToDoList.Api.DTOs
 
         public bool isCompleted { get; set; }
 
+
+
+
+ 
         public Priority? Priority { get; set; }
-
-
-
-
-
     }
 }
