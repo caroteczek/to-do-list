@@ -73,13 +73,7 @@ namespace ToDoList.Infrastructure.Repository
             SqlCommand cmd = connection.CreateCommand();
             string query =
     """
-    SELECT id, nazwa, isCompleted,
-        CASE priority
-            WHEN '1' THEN 'Low'
-            WHEN '2' THEN 'Medium'
-            WHEN '3' THEN 'High'
-            ELSE priority
-        END AS priority
+    SELECT id, nazwa, isCompleted,  priority
     FROM tasks;
     """;
 
