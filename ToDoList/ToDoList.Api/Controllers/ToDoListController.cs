@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Data;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ToDoList.Api.Controllers;
 using ToDoList.Api.DTOs;
 using ToDoList.Domain;
 using ToDoList.Infrastructure;
 using ToDoList.Infrastructure.Repository;
-using ToDoList.Api.Controllers;
 
 namespace ToDoList.Api.Controllers
 {
@@ -93,7 +94,13 @@ namespace ToDoList.Api.Controllers
         {
 
             ToDoTask domainTask = new ToDoTask(id, task.Nazwa, task.isCompleted, task.Priority);
-            
+
+            object priorityDbValue = domainTask.Priority.HasValue
+    ? domainTask.Priority.Value.ToString() // zapisze np. "Low", "Medium", "High"
+    : DBNull.Value;
+
+          
+
 
             ToDoTask updatedDomaininTask = _toDoListRepository.Update(domainTask);
 

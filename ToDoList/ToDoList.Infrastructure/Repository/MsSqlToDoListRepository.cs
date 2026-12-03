@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using Microsoft.Data.SqlClient;
 using ToDoList.Domain;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ToDoList.Infrastructure.Repository
 {
@@ -23,7 +24,13 @@ namespace ToDoList.Infrastructure.Repository
             "INSERT INTO tasks (nazwa, priority) VALUES (@nazwa, @priority); ";
 
             insertCommand.Parameters.AddWithValue("@nazwa", task.Title);
-            insertCommand.Parameters.AddWithValue("@priority", task.Priority.HasValue ? (object)task.Priority.Value : DBNull.Value);
+
+            object priorityDbValue = task.Priority.HasValue
+        ? task.Priority.Value.ToString()
+        : DBNull.Value;
+
+            insertCommand.Parameters.Add("@priority", SqlDbType.VarChar, 50).Value = priorityDbValue;
+       
 
             insertCommand.ExecuteNonQuery();
 
@@ -65,36 +72,41 @@ namespace ToDoList.Infrastructure.Repository
 
             SqlCommand cmd = connection.CreateCommand();
             string query =
-            """
-            SELECT id, nazwa, isCompleted, priority
-            FROM tasks;
-        """;
+    """
+    SELECT id, nazwa, isCompleted,  priority
+    FROM tasks;
+    """;
 
 
 
             cmd.CommandText = query;
-
-
             using SqlDataReader reader = cmd.ExecuteReader();
             List<ToDoTask> tasks = new List<ToDoTask>();
+
+            int isCompletedOrdinal = reader.GetOrdinal("isCompleted");
+            int priorityOrdinal = reader.GetOrdinal("priority");
+
             while (reader.Read())
             {
                 int id = reader.GetInt32(0);
                 string nazwa = reader.GetString(1);
-                int isCompletedOrdinal = reader.GetOrdinal("isCompleted");
                 bool isCompleted = !reader.IsDBNull(isCompletedOrdinal) && reader.GetBoolean(isCompletedOrdinal);
 
-                int? priorityRaw = reader.IsDBNull(3) ? null : reader.GetInt32(3);
-                Priority? priority = (Priority?)priorityRaw; 
+                string? priorityRaw = reader.IsDBNull(priorityOrdinal) ? null : reader.GetString(priorityOrdinal);
+                Priority? priority = null; 
+
+                if (!string.IsNullOrWhiteSpace(priorityRaw) &&
+                    Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
+                {
+                    priority = parsedPriority;
+                }
+
                 var task = new ToDoTask(id, nazwa, isCompleted, priority);
-
-
                 tasks.Add(task);
             }
 
             return tasks;
         }
-
         public ToDoTask? GetById(int id)
         {
             using SqlConnection connection = new SqlConnection(connectionString);
@@ -126,9 +138,15 @@ namespace ToDoList.Infrastructure.Repository
                 string nazwa = reader.GetString(nazwaOrdinal);
                 bool isCompleted = !reader.IsDBNull(isCompletedOrdinal) && reader.GetBoolean(isCompletedOrdinal);
 
-                int? priorityRaw = reader.IsDBNull(3) ? null : reader.GetInt32(3);
-                Priority? priority = (Priority?)priorityRaw;
-             
+                string? priorityRaw = reader.IsDBNull(3) ? null : reader.GetString(3);
+                Priority? priority = null;
+
+                if (!string.IsNullOrWhiteSpace(priorityRaw) &&
+                    Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
+                {
+                    priority = parsedPriority;
+                }
+
 
                 task = new ToDoTask(Id, nazwa, isCompleted, priority);
             }
@@ -182,15 +200,16 @@ namespace ToDoList.Infrastructure.Repository
                 int id = reader.GetInt32(0);
                 string nazwa = reader.GetString(1);
                 bool isCompleted = reader.GetBoolean(2);
-                int? priorityRaw = reader.IsDBNull(3) ? null : reader.GetInt32(3);
-                Priority? priority = (Priority?)priorityRaw;
+                string? priorityRaw = reader.IsDBNull(3) ? null : reader.GetString(3);
+                Priority? priority = null; 
 
-             
-              //  string? p = priority is null ? null : priority.Value.ToString();
+                if (!string.IsNullOrWhiteSpace(priorityRaw) &&
+                    Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
+                {
+                    priority = parsedPriority;
+                }
 
                 var task = new ToDoTask(id, nazwa, isCompleted, priority);
-
-
                 tasks.Add(task);
             }
 
@@ -202,6 +221,11 @@ namespace ToDoList.Infrastructure.Repository
             using SqlConnection connection = new SqlConnection(connectionString);
             connection.Open();
 
+            object priorityDbValue = task.Priority.HasValue
+    ? task.Priority.Value.ToString()
+    : DBNull.Value;
+
+       
             SqlCommand cmd = connection.CreateCommand();
             cmd.CommandText =
             """
@@ -215,7 +239,8 @@ namespace ToDoList.Infrastructure.Repository
             cmd.Parameters.AddWithValue("@nazwa", task.Title);
             cmd.Parameters.AddWithValue("@isCompleted", task.isCompleted);
             cmd.Parameters.AddWithValue("@id", task.Id);
-            cmd.Parameters.AddWithValue("@priority", task.Priority.HasValue ? (object)task.Priority.Value : DBNull.Value);
+            cmd.Parameters.Add("@priority", SqlDbType.VarChar, 50).Value = priorityDbValue;
+
 
             int rowsAffected = cmd.ExecuteNonQuery();
             return task;
