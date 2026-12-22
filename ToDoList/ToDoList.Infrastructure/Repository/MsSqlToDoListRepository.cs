@@ -245,5 +245,69 @@ namespace ToDoList.Infrastructure.Repository
             int rowsAffected = cmd.ExecuteNonQuery();
             return task;
         }
+
+        public List<ToDoTask> Filters(bool? completed = null, string? sortBy = null)
+        {
+            using SqlConnection connection = new SqlConnection(connectionString);
+            connection.Open();
+
+            SqlCommand cmd = connection.CreateCommand();
+            string query =
+                """
+        SELECT id, nazwa, isCompleted, priority
+        FROM tasks
+        """;
+
+            if (completed.HasValue)
+            {
+                query += " WHERE isCompleted = @COMPLETED";
+                cmd.Parameters.Add("@COMPLETED", SqlDbType.Bit).Value = completed.Value;
+            }
+
+            if (sortBy == "alphabetical")
+            {
+                query += " ORDER BY nazwa ASC";
+            }
+            else if (sortBy == "completed-first")
+            {
+                query += " ORDER BY isCompleted DESC";
+            }
+            else if (sortBy == "uncompleted-first")
+            {
+                query += " ORDER BY isCompleted ASC";
+            }
+
+            query += ";";
+            cmd.CommandText = query;
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+            List<ToDoTask> tasks = new List<ToDoTask>();
+
+            int idOrdinal = reader.GetOrdinal("id");
+            int nazwaOrdinal = reader.GetOrdinal("nazwa");
+            int isCompletedOrdinal = reader.GetOrdinal("isCompleted");
+            int priorityOrdinal = reader.GetOrdinal("priority");
+
+            while (reader.Read())
+            {
+                int id = reader.GetInt32(idOrdinal);
+                string nazwa = reader.GetString(nazwaOrdinal);
+                bool isCompleted = !reader.IsDBNull(isCompletedOrdinal) && reader.GetBoolean(isCompletedOrdinal);
+
+                string? priorityRaw = reader.IsDBNull(priorityOrdinal) ? null : reader.GetString(priorityOrdinal);
+                Priority? priority = null;
+
+                if (!string.IsNullOrWhiteSpace(priorityRaw) &&
+                    Enum.TryParse<Priority>(priorityRaw.Trim(), ignoreCase: true, out Priority parsedPriority))
+                {
+                    priority = parsedPriority;
+                }
+
+                tasks.Add(new ToDoTask(id, nazwa, isCompleted, priority));
+            }
+
+            return tasks;
+        }
+
     }
 }

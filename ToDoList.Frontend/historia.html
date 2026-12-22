@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Historia - Tasks API Tester</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1 style="color: #ff00ff">Tasks API Tester</h1>
+    <nav>
+      <a href="index.html">Zadania</a> |
+      <a href="statistics.html">Podsumowanie</a> |
+      <a href="historia.html">Historia</a>
+    </nav>
+
+    <h2>Historia zrobionych zadań</h2>
+
+    <button onclick="loadHistory()" class="btn-pobierz">Pobierz historię</button>
+
+    <p id="historyStatus">Kliknij przycisk, aby pobrać listę zrobionych zadań.</p>
+    <ul id="historyList"></ul>
+
+    <script src="historia.js"></script>
+  </body>
+</html>
