@@ -8,40 +8,46 @@
   </head>
 
   <body>
-<h1 style="color: #FF00FF;">Tasks API Tester</h1>
+    <h1 style="color: #ff00ff">Tasks API Tester</h1>
     <nav>
       <a href="index.html">Zadania</a> |
-      <a href="statistics.html">Podsumowanie</a>
+      <a href="statistics.html">Podsumowanie</a> |
+      <a href="historia.html">Historia</a>
     </nav>
 
     <section id="listView">
       <h2>Dodaj zadanie</h2>
 
       <input id="newTitle" placeholder="Nazwa zadania" />
-	  
-	  <select id="newPriority">
-    <option value="">Brak priorytetu</option>
-    <option value="1">Niski</option>
-    <option value="2">Średni</option>
-    <option value="3">Wysoki</option>
-		</select>
-		
-	
 
-    <button id="addButton" onclick="addTask()" disabled>Dodaj</button>
+      <select id="newPriority">
+        <option value="">Brak priorytetu</option>
+        <option value="1">Niski</option>
+        <option value="2">Średni</option>
+        <option value="3">Wysoki</option>
+      </select>
+
+      <button id="addButton" onclick="addTask()" disabled>Dodaj</button>
 
       <h2>Lista zadań</h2>
 
-    <button onclick="loadTasks()" class="btn-pobierz">Pobierz zadania</button>
+      <button onclick="loadTasks()" class="btn-pobierz">Pobierz zadania</button>
 
-<button onclick="deleteAllTasks()">Usuń wszystkie zadania</button>
+      <button onclick="deleteAllTasks()">Usuń wszystkie zadania</button>
 
-	<select id="sortSelect" onchange="loadTasks()">
-    <option value="">Brak sortowania</option>
-    <option value="uncompleted-first">Niezrobione na górze</option>
-    <option value="completed-first">Zrobione na górze</option>
-    <option value="alphabetical">Alfabetycznie</option>
-</select>
+      <select id="sortSelect" onchange="loadTasks()">
+        <option value="">Brak sortowania</option>
+        <option value="uncompleted-first">Niezrobione na górze</option>
+        <option value="completed-first">Zrobione na górze</option>
+        <option value="alphabetical">Alfabetycznie</option>
+      </select>
+
+      <select id="filterSelect" onchange="loadTasks()">
+        <option value="false">Niezrobione</option>
+        <option value="true">Zrobione</option>
+        <option value="all">Wszystkie</option>
+      </select>
+
       <div id="tasks"></div>
     </section>
 
@@ -54,25 +60,20 @@
         <dd id="detailsId"></dd>
         <dt>Nazwa</dt>
         <dd id="detailsName"></dd>
-		
-		<dt>Ukończono</dt>
+
+        <dt>Ukończono</dt>
         <dd id="detailsCompleted"></dd>
-		
-		<dt>Priorytet</dt>
+
+        <dt>Priorytet</dt>
         <dd id="detailsPriority"></dd>
-		
-		
       </dl>
-	  
-	  <button onclick="deleteAllTasks()">Usuń wszystkie zadania</button>
+
+      <button onclick="deleteAllTasks()">Usuń wszystkie zadania</button>
     </section>
-	
-	
 
     <h2>Log API</h2>
 
     <div id="apiLog"></div>
-
 
     <script src="script.js"></script>
   </body>

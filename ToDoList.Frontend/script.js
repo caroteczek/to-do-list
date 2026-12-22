@@ -1,36 +1,34 @@
 const apiUrl = "https://localhost:7232/api/ToDoList";
 
-
-
 const titleInput = document.getElementById("newTitle");
 const addButton = document.getElementById("addButton");
 
-
 if (titleInput && addButton) {
+  addButton.disabled = titleInput.value.trim() === "";
+
+  titleInput.addEventListener("input", function () {
     addButton.disabled = titleInput.value.trim() === "";
-
-
-    titleInput.addEventListener("input", function() {
-
-        addButton.disabled = titleInput.value.trim() === "";
-    });
+  });
 }
 
-
-
-// GET /api/tasks
+// GET /api/ToDoList
 async function loadTasks() {
-	
-	//sortowanie
-	const sortValue = document.getElementById("sortSelect").value;
+  const sortValue = document.getElementById("sortSelect")?.value || "";
+  const completedValue = document.getElementById("filterSelect")?.value ?? "";
 
-	
- let url = apiUrl;
-  
-  //warunek sprawdzający sortowanie
+  const params = new URLSearchParams();
+
   if (sortValue) {
-    url += `?sortBy=${sortValue}`;
+    params.set("sortBy", sortValue);
   }
+
+  // Dodajemy completed tylko wtedy, gdy wybrano "true" lub "false"
+  if (completedValue === "true" || completedValue === "false") {
+    params.set("completed", completedValue);
+  }
+
+  const queryString = params.toString();
+  const url = queryString ? `${apiUrl}?${queryString}` : apiUrl;
 
   try {
     logRequest("GET", url);
@@ -55,7 +53,7 @@ async function showDetails(id) {
   document.getElementById("listView").hidden = true;
   document.getElementById("detailsView").hidden = false;
   document.getElementById("taskDetails").hidden = true;
- // document.getElementById("detailsCompleted").textContent = task.isCompleted ? "Tak" : "Nie";
+  // document.getElementById("detailsCompleted").textContent = task.isCompleted ? "Tak" : "Nie";
   const status = document.getElementById("detailsStatus");
   status.textContent = "Ładowanie…";
   const url = `${apiUrl}/${id}`;
@@ -78,14 +76,16 @@ async function showDetails(id) {
 
     document.getElementById("detailsId").textContent = task.id;
     document.getElementById("detailsName").textContent = task.nazwa;
-  //  document.getElementById("taskDetails").hidden = false;
-	document.getElementById("detailsCompleted").textContent = task.isCompleted ? "Tak" : "Nie";
-	
-	let priorityText = "Brak priorytetu";
+    //  document.getElementById("taskDetails").hidden = false;
+    document.getElementById("detailsCompleted").textContent = task.isCompleted
+      ? "Tak"
+      : "Nie";
+
+    let priorityText = "Brak priorytetu";
     if (task.priority === 1) priorityText = "Niski";
     else if (task.priority === 2) priorityText = "Średni";
     else if (task.priority === 3) priorityText = "Wysoki";
-    
+
     document.getElementById("detailsPriority").textContent = priorityText;
 
     document.getElementById("taskDetails").hidden = false;
@@ -105,18 +105,19 @@ function showList() {
 // POST /api/tasks
 async function addTask() {
   const nazwa = document.getElementById("newTitle").value;
-  
-// pobieramy wartość priorytety z nowego pola typu ComboBox w formularzu ToDoList
 
-const prioritySelect = document.getElementById("newPriority");
-const priorityValue = prioritySelect && prioritySelect.value !== "" ? parseInt(prioritySelect.value) : null;
+  // pobieramy wartość priorytety z nowego pola typu ComboBox w formularzu ToDoList
 
-
+  const prioritySelect = document.getElementById("newPriority");
+  const priorityValue =
+    prioritySelect && prioritySelect.value !== ""
+      ? parseInt(prioritySelect.value)
+      : null;
 
   const task = {
     nazwa: nazwa,
-	// dodajemy pole priority do obiektu wysyłanego do api/ToDoList
-	priority: priorityValue,
+    // dodajemy pole priority do obiektu wysyłanego do api/ToDoList
+    priority: priorityValue,
   };
 
   const url = apiUrl;
@@ -141,17 +142,15 @@ const priorityValue = prioritySelect && prioritySelect.value !== "" ? parseInt(p
     }
 
     document.getElementById("newTitle").value = "";
-	
-	//resetujemy wartość combobox priorytetu po dodaniu zadania
-	
-	if (prioritySelect) prioritySelect.value = "";
+
+    //resetujemy wartość combobox priorytetu po dodaniu zadania
+
+    if (prioritySelect) prioritySelect.value = "";
 
     loadTasks();
   } catch (error) {
     logError(error);
   }
-  
-  
 }
 
 // PUT /api/tasks/{id}
@@ -159,21 +158,21 @@ async function updateTask(id) {
   const nazwa = document.getElementById(`nazwa-${id}`).value;
   const isCompleted = document.getElementById(`completed-${id}`).checked;
 
-//pobieramy aktulaną wartość priorytetu z comboboxa konkretnego zadania na liście
-const prioritySelect = document.getElementById(`priority-${id}`);
-const priorityValue = prioritySelect && prioritySelect.value !==  "" ? parseInt(prioritySelect.value) : null;
-
- 
-
+  //pobieramy aktulaną wartość priorytetu z comboboxa konkretnego zadania na liście
+  const prioritySelect = document.getElementById(`priority-${id}`);
+  const priorityValue =
+    prioritySelect && prioritySelect.value !== ""
+      ? parseInt(prioritySelect.value)
+      : null;
 
   const task = {
     id: id,
     nazwa: nazwa,
-	isCompleted: isCompleted,
-	
-	// dołączamy priority do obiektu aktualizającego zadanie
-	
-	priority: priorityValue,
+    isCompleted: isCompleted,
+
+    // dołączamy priority do obiektu aktualizającego zadanie
+
+    priority: priorityValue,
   };
 
   const url = `${apiUrl}/${id}`;
@@ -238,12 +237,15 @@ function showTasks(tasks) {
     const div = document.createElement("div");
 
     div.className = "task";
-	
-	const isDone = task.isCompleted || false;
-	
-	//Sprawdzamy priorytet zadania pobranegoo z api (jeśli null/undefinied, dodajemy pusty string) 
-	
-	const currentPriority = task.priority !== undefined && task.priority !== null ? task.priority : "";
+
+    const isDone = task.isCompleted || false;
+
+    //Sprawdzamy priorytet zadania pobranegoo z api (jeśli null/undefinied, dodajemy pusty string)
+
+    const currentPriority =
+      task.priority !== undefined && task.priority !== null
+        ? task.priority
+        : "";
     div.innerHTML = `
            
 			
@@ -258,7 +260,7 @@ function showTasks(tasks) {
             <input
                 id="nazwa-${task.id}"
                 value="${task.nazwa}"
-            style="${isDone ? 'text-decoration: line-through; color: gray;' : ''}"
+            style="${isDone ? "text-decoration: line-through; color: gray;" : ""}"
 			
 			
 			
@@ -266,10 +268,10 @@ function showTasks(tasks) {
         >
 		
 		<select id="priority-${task.id}" onchange="updateTask(${task.id})">
-    <option value="" ${currentPriority === "" ? "selected": ""}>Brak priorytetu</option> 
-    <option value="1" ${currentPriority === 1 ? "selected": ""}>Niski</option>
-    <option value="2" ${currentPriority === 2 ? "selected": ""}>Średni</option>
-    <option value="3" ${currentPriority === 3 ? "selected": ""}>Wysoki</option> 
+    <option value="" ${currentPriority === "" ? "selected" : ""}>Brak priorytetu</option> 
+    <option value="1" ${currentPriority === 1 ? "selected" : ""}>Niski</option>
+    <option value="2" ${currentPriority === 2 ? "selected" : ""}>Średni</option>
+    <option value="3" ${currentPriority === 3 ? "selected" : ""}>Wysoki</option> 
 	</select>
     <button onclick="updateTask(${task.id})"
             <button onclick="updateTask(${task.id})">
@@ -370,16 +372,16 @@ function logError(error) {
     ` + log.innerHTML;
 }
 
-document.getElementById("newTitle").addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    event.preventDefault(); // Zapobiega domyślnym akcjom przeglądarki
-    addTask(); // Wywołuje Twoją funkcję dodającą zadanie
-  }
-  
+document
+  .getElementById("newTitle")
+  .addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault(); // Zapobiega domyślnym akcjom przeglądarki
+      addTask(); // Wywołuje Twoją funkcję dodającą zadanie
+    }
+  });
 
-});
-
-  // DELETE /api/ToDoList (usunięcie wszystkich zadań)
+// DELETE /api/ToDoList (usunięcie wszystkich zadań)
 async function deleteAllTasks() {
   if (!confirm("Czy na pewno chcesz usunąć wszystkie zadania?")) {
     return; // Anuluje, jeśli użytkownik kliknie "Anuluj" w oknie potwierdzenia

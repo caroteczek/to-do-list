@@ -24,14 +24,18 @@ namespace ToDoList.Api.Controllers
             _toDoListRepository = toDoListRepository;
         }
 
-
         [HttpGet]
-
-        public List<ToDoTaskDto> Get([FromQuery] string? sortBy)
+        public List<ToDoTaskDto> Get([FromQuery] string? sortBy, [FromQuery] bool? completed)
         {
             List<ToDoTask> domainTasks = _toDoListRepository.Get();
 
-        
+            // ZMIANA: Filtrowanie zadań po statusie (zrobione / niezrobione)
+            if (completed.HasValue)
+            {
+                domainTasks = domainTasks
+                    .Where(t => t.isCompleted == completed.Value)
+                    .ToList();
+            }
 
             if (sortBy == "alphabetical")
             {
@@ -52,12 +56,9 @@ namespace ToDoList.Api.Controllers
             {
                 Id = task.Id,
                 Nazwa = task.Title,
-               isCompleted = task.isCompleted,
-               Priority = task.Priority
-              
+                isCompleted = task.isCompleted,
+                Priority = task.Priority
             }).ToList();
-
-        
 
             return taskDtos;
         }

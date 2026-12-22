@@ -67,5 +67,10 @@ namespace ToDoList.Infrastructure.Repository
         {
             return true;
         }
+
+        public List<ToDoTask> Filters(bool? completed = null, string? sortBy = null)
+        {
+            return _MockTasksList;
+        }
     }
 }
