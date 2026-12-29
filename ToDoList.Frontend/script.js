@@ -1,5 +1,13 @@
 const apiUrl = "https://localhost:7232/api/ToDoList";
 
+const app = Vue.createApp({
+  setup: function () {
+    const appname = "Api Tester Nowy";
+    return { appname: appname };
+  },
+});
+
+app.mount("#app");
 const titleInput = document.getElementById("newTitle");
 const addButton = document.getElementById("addButton");
 
@@ -11,11 +19,16 @@ if (titleInput && addButton) {
   });
 }
 
+function shouldHideCompletedTasks() {
+  return localStorage.getItem("hideCompletedTasks") === "true";
+}
+
 // GET /api/ToDoList
 async function loadTasks() {
   const sortValue = document.getElementById("sortSelect")?.value || "";
   const completedValue = document.getElementById("filterSelect")?.value ?? "";
 
+  const hideCompleted = shouldHideCompletedTasks();
   const params = new URLSearchParams();
 
   if (sortValue) {
@@ -25,6 +38,8 @@ async function loadTasks() {
   // Dodajemy completed tylko wtedy, gdy wybrano "true" lub "false"
   if (completedValue === "true" || completedValue === "false") {
     params.set("completed", completedValue);
+  } else if (hideCompleted) {
+    params.set("completed", "false");
   }
 
   const queryString = params.toString();
@@ -233,7 +248,14 @@ function showTasks(tasks) {
 
   container.innerHTML = "";
 
-  tasks.forEach((task) => {
+  const hideCompleted = shouldHideCompletedTasks();
+  const visibleTasks = Array.isArray(tasks)
+    ? hideCompleted
+      ? tasks.filter((task) => !task.isCompleted)
+      : tasks
+    : [];
+
+  visibleTasks.forEach((task) => {
     const div = document.createElement("div");
 
     div.className = "task";
